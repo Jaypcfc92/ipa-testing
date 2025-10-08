@@ -1,0 +1,62 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Log {
+  id          String   @id @default(cuid())
+  video       Video    @relation(fields: [url], references: [id])
+  url         String
+  event       String
+  type        String
+  status      String?  @default("processed")
+  duration    Float?
+  currentTime Float?
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String
+  createdAt   DateTime @default(now())
+}
+
+model Video {
+  id        String   @id @default(cuid())
+  name      String
+  groups    Group[]
+  logs      Log[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Group {
+  id             String   @id @default(cuid())
+  name           String
+  videosAssigned Video[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model TMP_LogInsert {
+  tmpId       String    @id
+  id          String
+  trxId       String
+  url         String?
+  event       String?
+  type        String?
+  status      String?
+  userId      String?
+  duration    Float?
+  currentTime Float?
+  createdAt   DateTime?
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  group     String
+  logs      Log[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
